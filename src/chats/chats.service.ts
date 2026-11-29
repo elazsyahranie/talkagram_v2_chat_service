@@ -26,7 +26,7 @@ import { DeleteGroupDto } from './dto/delete-group.dto';
 import { AddChatDto } from './dto/add-chat.dto';
 import { GetRoomByIdDto } from './dto/get-room-by-id.dto';
 import { NOT_FOUND } from 'src/common/constants/app.constants';
-import { GetRoomByIdResult } from './dto/get-room-by-id-result.dto';
+import { ChatsData, GetRoomByIdResult } from './dto/get-room-by-id-result.dto';
 
 @Injectable()
 export class ChatsService {
@@ -438,11 +438,23 @@ export class ChatsService {
       orderBy,
     });
 
+    let chatIdsWithImages: string[] = [];
+    /* We'll get the IDs of chats that has files here */
+    const findChatsWithImages = result.filter(
+      (chat: ChatsData) => chat.type === 'File',
+    );
+    if (findChatsWithImages.length) {
+      findChatsWithImages.map((obj) => {
+        chatIdsWithImages.push(obj.id);
+      });
+    }
+
     return {
       totalData,
       totalPage,
       page,
       data: result,
+      chatIdsWithImages,
       room: findRoom,
     };
   }

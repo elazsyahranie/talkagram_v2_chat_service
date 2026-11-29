@@ -3,6 +3,7 @@ export interface GetRoomByIdResult {
   totalPage: number;
   page: number;
   data: ChatsData[];
+  chatIdsWithImages: string[];
   room: RoomData | null;
 }
 

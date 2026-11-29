@@ -77,7 +77,7 @@ export class ChatsController {
   @MessagePattern({ cmd: 'chatsGetRoomById' })
   async getRoomById(@Body() body: GetRoomByIdDto) {
     const result = await this.chatsService.getRoomById(body);
-    return { status: SUCCESS, data: result };
+    return result;
   }
 
   @MessagePattern({ cmd: 'chatsSelfUpdateGroupParticipant' })
