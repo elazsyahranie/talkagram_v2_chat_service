@@ -380,21 +380,6 @@ export class ChatsService {
               description: true,
             },
           },
-          // company: {
-          //   select: {
-          //     id: true,
-          //     code: true,
-          //     name: true,
-          //     createdAt: true,
-          //   },
-          // },
-          // user_images: {
-          //   select: {
-          //     id: true,
-          //     path: true,
-          //     type: true,
-          //   },
-          // },
         },
       }),
     ]);
