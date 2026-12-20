@@ -155,6 +155,22 @@ export class ChatsService {
     // }
   }
 
+  async findUserReplicas(ids: string[]): Promise<boolean> {
+    const findUserReplicas = await this.databaseService.userReplicas.findMany({
+      where: {
+        id: {
+          in: ids,
+        },
+      },
+    });
+    if (!findUserReplicas.length) {
+      return false;
+    }
+    return true;
+  }
+
+  // async addUserReplicas()
+
   async findOrAddPersonalRoom(
     user_id: string,
   ): Promise<{ room_id: string } | null> {

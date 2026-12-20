@@ -12,9 +12,10 @@ generator client {
 datasource db {
   provider     = "postgresql"
   url          = env("DATABASE_URL")
-  // relationMode = "foreign"
+    // relationMode = "foreign"
   // relationMode = "prisma"
 }
+
 
 // id          Int       @id @default(autoincrement())
 
@@ -67,4 +68,6 @@ model UserReplicas {
   name                String               @db.VarChar(255)
   rooms_participants  RoomParticipants[]
   chats               Chats[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
 }

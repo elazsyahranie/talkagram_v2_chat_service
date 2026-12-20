@@ -1,4 +1,4 @@
-import { UsePipes, ValidationPipe } from '@nestjs/common';
+import { UsePipes, ValidationPipe, Inject } from '@nestjs/common';
 import {
   WebSocketGateway,
   WebSocketServer,
@@ -9,6 +9,8 @@ import {
   ConnectedSocket,
   WsException,
 } from '@nestjs/websockets';
+import { ClientProxy } from '@nestjs/microservices';
+import { firstValueFrom, timeout, catchError, throwError, take } from 'rxjs';
 import { Server, Socket } from 'socket.io';
 import { ChatsService } from './chats.service';
 import { JwtService } from '@nestjs/jwt';
@@ -19,6 +21,9 @@ import { v4 as uuidv4 } from 'uuid';
 import { ChatValidation } from './chats.validation';
 import { CHAT_TYPE } from 'src/common/constants/app.constants';
 import { MediaClient } from './client/media.client';
+import { UsersClient } from '../user_replicas/client/users.client';
+import { UserReplicasService } from 'src/user_replicas/user_replicas.service';
+import { UserData } from 'src/user_replicas/dto/get-user.dto';
 @UsePipes(
   new ValidationPipe({
     whitelist: true,
@@ -36,9 +41,12 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   constructor(
     // private readonly chatsController: ChatsController,
     private readonly chatsService: ChatsService,
+    private readonly userReplicasService: UserReplicasService,
     private readonly mediaClient: MediaClient,
+    private readonly usersClient: UsersClient,
     private validationService: ValidationService,
     private jwtService: JwtService,
+    // @Inject('USERS_SERVICE') private readonly usersClient: ClientProxy,
   ) {}
   // Class property
   /* Map create the list of key-value pairs {'roomId' => [participanId, participantId]} */
@@ -146,24 +154,47 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     },
     @ConnectedSocket() client: Socket,
   ) {
-    /* 
-      1) Sebelum pesan pertama di mulai, room belum terbentuk 
-      2) Baru setelah pesan pertama terkirim, proses pembentukan room dimulai 
-        1) Pertama, cek di database (atau Redis) apakah user dan lawan bicara nya sudah memiliki room atau belum 
-        2) Jika sudah ada, maka gabungkan user tersebut pada server Socket.io ke room yang sudah tersimpan di database 
-        3) Jika belum, maka kita create dulu room nya
-        4) Ingat, memory Socket.io itu bukan tempat data disimpan permanen
-    */
-
     /* The ID of user extracted from the token */
     const userId: string = client.data.user.id;
     const { receiver, message, type, file_ids } = data;
 
-    // This function returns the room ID
     /* 
-      The 'sender_id' here would be the ID of a 'RoomParticipants' table,
-      not the user_id
+      Yang harus dilakukan berikutnya: 
+      1) Replikasi data user dipindah aja saat user register 
+      2) Diperlengkap lagi datanya, agar termasuk name, email, dan nomor telepon 
     */
+    /* 
+        Check whether the replicas of the users data
+        exist in the chats-service database. If they don't
+        exist, create it
+        Note: the following function returns boolean
+    */
+    const findUserReplicas = await this.userReplicasService.findUserReplicas([
+      userId,
+      receiver,
+    ]);
+    if (!findUserReplicas) {
+      try {
+        const results: UserData[] =
+          await this.usersClient.usersGetDetailMultipleIds([userId, receiver]);
+
+        const names = results.map((obj) => {
+          return { id: obj.id, name: obj.name };
+        });
+        await this.userReplicasService.createUserReplicas(names);
+      } catch (error) {
+        console.error(error);
+        return;
+      }
+    }
+
+    /* 
+      - This function returns the room ID
+      - The 'sender_id' here would be the ID of a 'RoomParticipants' table instead of the the user_id
+    */
+    console.log('Find user replicas II');
+    console.log(userId);
+    console.log(receiver);
     const { room_id } = await this.chatsService.findOrAddPersonalChatRoom(
       userId,
       receiver,

@@ -7,6 +7,7 @@ import { DatabaseModule } from 'src/database/database.module';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import * as dotenv from 'dotenv';
 import { MediaClient } from './client/media.client';
+import { UserReplicasModule } from 'src/user_replicas/user_replicas.module';
 dotenv.config();
 
 @Module({
@@ -29,7 +30,18 @@ dotenv.config();
             : 3001,
         },
       },
+      {
+        name: 'USERS_SERVICE',
+        transport: Transport.TCP,
+        options: {
+          host: process.env.USERS_SERVICE_HOST || 'localhost',
+          port: process.env.USERS_SERVICE_PORT
+            ? parseInt(process.env.USERS_SERVICE_PORT, 10)
+            : 3001,
+        },
+      },
     ]),
+    UserReplicasModule,
   ],
   controllers: [ChatsController],
   providers: [

@@ -16,6 +16,7 @@ import { RedisModule } from './redis.module';
 import { ChatsModule } from './chats/chats.module';
 // import { GrpcsExceptionFilter } from './common/grpc-exceptions.filter';
 // import { APP_FILTER } from '@nestjs/core';
+import { UserReplicasModule } from './user_replicas/user_replicas.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { ChatsModule } from './chats/chats.module';
     // MyLoggerModule,
     AuthModule,
     RedisModule,
+    UserReplicasModule,
     // Chats2Module,
   ],
   controllers: [AppController],
