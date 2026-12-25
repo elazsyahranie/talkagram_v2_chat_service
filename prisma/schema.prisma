@@ -68,6 +68,9 @@ model UserReplicas {
   name                String               @db.VarChar(255)
   rooms_participants  RoomParticipants[]
   chats               Chats[]
+  username            String               @db.VarChar(255)
+  email               String               @db.VarChar(255)
+  phone               String               @db.VarChar(255)
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 }
