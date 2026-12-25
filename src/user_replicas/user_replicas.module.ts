@@ -4,6 +4,7 @@ import { DatabaseModule } from 'src/database/database.module';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import * as dotenv from 'dotenv';
 import { UsersClient } from './client/users.client';
+import { UserReplicasController } from './user_replicas.controller';
 dotenv.config();
 
 @Module({
@@ -24,5 +25,6 @@ dotenv.config();
   ],
   providers: [UserReplicasService, UsersClient],
   exports: [UserReplicasService, UsersClient],
+  controllers: [UserReplicasController],
 })
 export class UserReplicasModule {}

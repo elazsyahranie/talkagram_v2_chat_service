@@ -169,32 +169,29 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         exist, create it
         Note: the following function returns boolean
     */
-    const findUserReplicas = await this.userReplicasService.findUserReplicas([
-      userId,
-      receiver,
-    ]);
-    if (!findUserReplicas) {
-      try {
-        const results: UserData[] =
-          await this.usersClient.usersGetDetailMultipleIds([userId, receiver]);
+    // const findUserReplicas = await this.userReplicasService.findUserReplicas([
+    //   userId,
+    //   receiver,
+    // ]);
+    // if (!findUserReplicas) {
+    //   try {
+    //     const results: UserData[] =
+    //       await this.usersClient.usersGetDetailMultipleIds([userId, receiver]);
 
-        const names = results.map((obj) => {
-          return { id: obj.id, name: obj.name };
-        });
-        await this.userReplicasService.createUserReplicas(names);
-      } catch (error) {
-        console.error(error);
-        return;
-      }
-    }
+    //     const names = results.map((obj) => {
+    //       return { id: obj.id, name: obj.name };
+    //     });
+    //     await this.userReplicasService.createUserReplicas(names);
+    //   } catch (error) {
+    //     console.error(error);
+    //     return;
+    //   }
+    // }
 
     /* 
       - This function returns the room ID
       - The 'sender_id' here would be the ID of a 'RoomParticipants' table instead of the the user_id
     */
-    console.log('Find user replicas II');
-    console.log(userId);
-    console.log(receiver);
     const { room_id } = await this.chatsService.findOrAddPersonalChatRoom(
       userId,
       receiver,
